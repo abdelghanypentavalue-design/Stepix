@@ -1,0 +1,22 @@
+Send Data for Sensor : (shutter/prod/tiles/N/sensor) 
+For Colors : ( shutter/prod/tiles/N/color) 
+هتعمل subscribe مرة واحدة 
+
+Sensor Server is : shutter/prod/tiles/1/trigger
+Tiles Colors : shutter/prod/tiles/1/command
+
+Sensor Publish : 
+{
+  "tile": 1,
+  "occupied": true,
+  "triggered": true,
+  "timestamp": 1716192000000
+}
+
+Color Publish : 
+{
+  "tile": 1,
+  "color": "green",
+  "valid": true
+}
+

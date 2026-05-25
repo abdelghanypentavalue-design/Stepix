@@ -1,0 +1,36 @@
+To Connect Software with Hardware 
+
+1) IOT should write : mosquitto -v
+He should see : Opening ipv4 listen socket on port 1883
+
+2) To get IP write : ipconfig
+
+
+3) Software step : put on .env file (MQTT_BROKER=mqtt://192.168.1.5:1883) 
+Note : IP and Port comes from IOT ]
+
+4) Software Run Project : npm run dev
+
+
+To Send Messages : 
+
+1) IOT write : mosquitto_sub -h localhost -t test/message
+
+2) Software write : mosquitto_pub -h 192.168.1.5 -t test/message -m "Hello from backend"
+
+
+IF all steps correct IOT will see Hellow from backend 
+
+3) IOT send message : mosquitto_pub -h localhost -t test/reply -m "received"
+
+4) software write : mosquitto_sub -h 192.168.1.5 -t test/reply
+
+
+To Test write :Terminal B (Publisher → sends message)
+docker exec -it shutter-mosquitto mosquitto_pub -t test/topic -m "The Example"
+
+
+Note very important : IOT and Software should be on same Network 
+
+
+

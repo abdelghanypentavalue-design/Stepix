@@ -1,0 +1,31 @@
+{
+  "name": "@shutter-studio/shared",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js",
+      "default": "./dist/cjs/index.js"
+    },
+    "./mqtt": {
+      "types": "./dist/mqtt.d.ts",
+      "import": "./dist/esm/mqtt.js",
+      "require": "./dist/cjs/mqtt.js",
+      "default": "./dist/cjs/mqtt.js"
+    }
+  },
+  "scripts": {
+    "build": "npm run build:esm && npm run build:cjs",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json",
+    "dev": "npm run build:esm -- --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

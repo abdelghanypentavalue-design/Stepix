@@ -1,0 +1,14 @@
+// =============================================================================
+// MOVED TO: hardware/esp8266-shift-register/iot_tile_floor/
+// Open: iot_tile_floor.ino in Arduino IDE
+// Edit: config.h (TILE_ID, MQTT_HOST = your PC IP on WiFi "Rr")
+// =============================================================================
+//
+// Network gate: tile runs ONLY after WiFi "Rr" + MQTT connected
+//
+// Topics:
+//   Publish: floor/hits  {"tile_id": 4}
+//   Subscribe: floor/tile/4/color  (white|green|red|blue)
+//
+// Server: npm run dev + docker compose up mosquitto -d
+// Check: http://localhost:4000/api/iot/network

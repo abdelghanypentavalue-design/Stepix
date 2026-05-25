@@ -1,0 +1,7 @@
+Backend(API + WebSocket): 192.168.1.50 (Port 4000)
+
+HTTP(ESP8266 old Fireware): 192.168.1.50 (Port 7707)
+
+MQTT Broker(Mosquitto): 192.168.1.50 (Port 1883) 
+
+Frontend(Web UI): 192.168.1.50 (Port 5173)

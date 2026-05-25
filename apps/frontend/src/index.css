@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply min-h-screen overflow-x-hidden;
+    background: radial-gradient(ellipse at 50% 0%, #1a0a2e 0%, #0a0612 50%, #050308 100%);
+  }
+}
+
+@layer components {
+  .btn-arcade {
+    @apply relative px-8 py-4 font-display font-bold uppercase tracking-widest
+      bg-gradient-to-r from-arcade-violet to-arcade-neon
+      rounded-lg shadow-neon transition-all duration-300
+      hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-arcade:hover {
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
+  }
+  .panel-glass {
+    @apply bg-arcade-surface/80 backdrop-blur-xl border border-arcade-purple/30 rounded-2xl;
+  }
+  .text-glow {
+    text-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 40px rgba(168, 85, 247, 0.4);
+  }
+}

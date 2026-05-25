@@ -1,0 +1,126 @@
+#include <Arduino.h>
+#include <ESP8266WiFi.h>
+#include <ESP8266HTTPClient.h>
+
+// Wi-Fi credentials
+const char* ssid = "Rr";
+const char* password = "Kk.12345";
+
+// Server details
+const char* serverIP = "10.42.0.1";
+const int serverPort = 7707;
+
+// بنات الـ Shift Register (74HC595)
+const int dataPin  = 4;  // D2
+const int latchPin = 12; // D6
+const int clockPin = 14; // D5
+
+// بن مدخل الحساس (المفتاح)
+const int digitalInput1Pin = 5; // D1
+
+int answer = 0;
+int marker = 0;
+
+// دالة لتحديث ألوان البلاطة (Active Low Relay)
+void updateShiftRegister(byte data) {
+  digitalWrite(latchPin, LOW);
+  shiftOut(dataPin, clockPin, MSBFIRST, data);
+  digitalWrite(latchPin, HIGH);
+}
+
+void setup() {
+  Serial.begin(115200);
+  
+  // إعداد أرجل الـ IC
+  pinMode(dataPin, OUTPUT);
+  pinMode(latchPin, OUTPUT);
+  pinMode(clockPin, OUTPUT);
+  
+  // إعداد الحساس مع المقاومة الداخلية
+  pinMode(digitalInput1Pin, INPUT_PULLUP); 
+
+  // الحالة الطبيعية: أبيض (Q0, Q1, Q2 = ON في ريلاي Active Low)
+  updateShiftRegister(0b11111111); 
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.print("Connecting to WiFi...");
+
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.print('.');
+    delay(1000);
+  }
+  Serial.println("\nConnected to WiFi");
+}
+
+void loop() {
+  int t = 0; 
+  
+  if (WiFi.status() == WL_CONNECTED) {
+    WiFiClient client;
+    HTTPClient http;
+
+    // قراءة الحساس مع فلترة الشوشرة (Debounce)
+    answer = 0;
+    if (digitalRead(digitalInput1Pin) == LOW) { 
+      delay(100); // انتظر 100 مللي ثانية للتأكد أن الضغطة حقيقية وليست شوشرة
+      if (digitalRead(digitalInput1Pin) == LOW) { // التأكد مرة أخرى
+          answer = 2; // رقم البلاطة
+          t = 2;      
+      }
+    } 
+
+    // إرسال البيانات للسيرفر فقط عند حدوث ضغطة جديدة ومؤكدة
+    if (answer != marker && answer != 0) {
+      marker = answer;
+      Serial.print("Confirmed Answer is: ");
+      Serial.println(answer);
+
+      String url = "http://" + String(serverIP) + ":" + String(serverPort) + "/api/webhook/";
+      http.begin(client, url);
+      http.addHeader("Content-Type", "application/json");
+
+      String json_data = "{\"uuid\": \"test_uuid\", \"answer\": " + String(answer) + "}";
+
+      int httpCode = http.POST(json_data);
+
+      if (httpCode > 0) {
+        Serial.printf("[HTTP] POST... code: %d\n", httpCode);
+
+        if (httpCode == HTTP_CODE_OK) {
+          String payload = http.getString();
+          Serial.println("Server Response: " + payload);
+
+          // فحص رد السيرفر JSON
+          if (payload.indexOf("\"isRight\":true") >= 0) {
+            Serial.println("Correct! - Green ON");
+            updateShiftRegister(0b11111010); // أخضر ON
+          } 
+          else if (payload.indexOf("\"isRight\":false") >= 0) {
+            Serial.println("Wrong! - Red ON");
+            updateShiftRegister(0b11111001); // أحمر ON
+          }
+          
+          delay(3000); // عرض النتيجة لمدة 3 ثواني
+        }
+      } else {
+        Serial.printf("[HTTP] POST... failed, error: %s\n", http.errorToString(httpCode).c_str());
+      }
+      http.end();
+    }
+  }
+
+  // العودة للوضع الطبيعي (أبيض) عند رفع القدم عن البلاطة (الحساس يرجع HIGH)
+  if (digitalRead(digitalInput1Pin) == HIGH) {
+    updateShiftRegister(0b11111111); // أبيض
+    marker = 0; // تصفير الماركر للسماح بضغطة جديدة
+  }
+
+  // رسالة تنبيه لمغادرة البلاطة
+  if (t >= 1) {
+    Serial.printf("please leave the plate\n");
+    delay(2000); 
+  }
+
+  delay(50); 
+}

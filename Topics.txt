@@ -1,0 +1,72 @@
+Current ESP8266 (HTTP , EASIEST) 
+Send post to : http://192.168.1.50:7707/api/webhook/
+Data : ({"uuid": "test_uuid", "answer": 2})
+
+Receive : 
+1) {"isRight": true}
+2) {"isRight": false}
+
+Arduino :
+(String json_data = "{\"uuid\": \"test_uuid\", \"answer\": " + String(answer) + "}";)
+
+
+Register (on boot) the topic of shutter/prod/gateway/esp8266-floor-01/register is : 
+
+{
+  "gatewayId": "esp8266-floor-01",
+  "tileCount": 36,
+  "gridRows": 6,
+  "gridCols": 6,
+  "firmwareVersion": "esp8266-74hc595-v2",
+  "protocol": "wifi",
+  "tileMap": [
+    { "tileIndex": 2, "row": 0, "col": 2 }
+  ]
+}
+
+
+
+Player steps (trigger) topic is : 
+
+{
+  "gatewayId": "esp8266-floor-01",
+  "tileIndex": 2,
+  "occupied": true,
+  "triggered": true,
+  "timestamp": 1716192000000
+}
+
+
+Tile status report topic is : 
+
+{
+  "gatewayId": "esp8266-floor-01",
+  "tileIndex": 2,
+  "occupied": true,
+  "currentColor": "white",
+  "timestamp": 1716192000000
+}
+
+Note : current colors (White , Green , Red and Blue)
+
+
+Server topic is : 
+
+{
+  "tileIndex": 2,
+  "color": "green",
+  "valid": true,
+  "brightness": 255
+}
+
+
+MQTT topic is : 
+
+{
+  "hardwareId": "tile-0-2",
+  "triggered": true,
+  "timestamp": 1716192000000
+}
+
+
+

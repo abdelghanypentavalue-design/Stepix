@@ -1,0 +1,30 @@
+{
+  "name": "shutter-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shutter Studio - Production IoT Physical Reaction Game Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "free-port": "node scripts/free-port.mjs",
+    "predev": "node scripts/free-port.mjs 4000",
+    "dev": "concurrently \"npm run dev -w @shutter-studio/backend\" \"npm run dev -w @shutter-studio/frontend\"",
+    "build": "npm run build -w @shutter-studio/shared && npm run build -w @shutter-studio/backend && npm run build -w @shutter-studio/frontend",
+    "build:shared": "npm run build -w @shutter-studio/shared",
+    "report:pdf": "node scripts/generate-pdf-report.mjs",
+    "iot:pdf": "node scripts/generate-iot-pdf.mjs",
+    "start": "npm run start -w @shutter-studio/backend",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "md-to-pdf": "^5.2.5",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
